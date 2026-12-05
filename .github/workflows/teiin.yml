@@ -1,0 +1,58 @@
+name: 12/26記録会 定員状況ポスターを最新人数で作成
+
+# threads-auto-post の記録会告知（7時・11時・18時）の約25分前に作り、teiin/latest.json を更新する。
+# 人数は受付GASの公開エンドポイント ?counts=1（種目ごとの件数のみ）から取得するので、個人情報は扱わない。
+on:
+  schedule:
+    - cron: "35 21 * * *"   # 06:35 JST（7時便の前）
+    - cron: "35 1 * * *"    # 10:35 JST（11時便の前）
+    - cron: "35 8 * * *"    # 17:35 JST（18時便の前）
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "申込期間終了後でも作る（1=作る）"
+        required: false
+        default: "0"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: teiin
+  cancel-in-progress: false
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            teiin
+          sparse-checkout-cone-mode: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 日本語フォント（BIZ UDPGothic）を入れる
+        run: |
+          mkdir -p ~/.local/share/fonts
+          for w in Regular Bold; do
+            curl -fsSL -o ~/.local/share/fonts/BIZUDPGothic-$w.ttf "https://github.com/google/fonts/raw/main/ofl/bizudpgothic/BIZUDPGothic-$w.ttf"
+          done
+          fc-cache -f >/dev/null
+          fc-list | grep -i "BIZ UDPGothic" | head -2
+      - name: ポスター・動画を作成
+        env:
+          FORCE: ${{ github.event.inputs.force }}
+        run: |
+          pip install -q pillow imageio-ffmpeg
+          python teiin/make_teiin.py
+      - name: コミットして公開
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A teiin
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git commit -q -m "teiin: 定員状況ポスター更新 [skip ci]"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done

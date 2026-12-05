@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>記録会 定員状況ポスター</title>
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:794px;height:1123px;background:#fff}
+body{font-family:"BIZ UDPGothic","BIZ UDGothic","Yu Gothic","Meiryo",sans-serif;color:#17321f;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{position:relative;width:794px;height:1123px;overflow:hidden;background:#f4faf6;display:flex;flex-direction:column}
+/* ヘッダー（募集ポスターと同じ意匠を小さめに） */
+.hd{position:relative;flex:0 0 268px;padding:20px 48px 0;color:#fff;text-align:center;overflow:hidden;background:linear-gradient(125deg,#0f5c31 0%,#1f8a4c 55%,#36ad6c 100%)}
+.hd::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 96% -16%,rgba(255,255,255,.16) 0 28%,transparent 29%),radial-gradient(circle at 4% 112%,rgba(255,255,255,.10) 0 24%,transparent 25%)}
+.lane{position:absolute;top:0;bottom:0;width:2px;background:repeating-linear-gradient(#fff 0 12px,transparent 12px 26px);opacity:.09}
+.wave{position:absolute;left:0;bottom:-1px;width:100%;height:40px}
+.pre{position:relative;display:inline-block;background:#fff36b;color:#0f5c31;font-weight:700;font-size:14px;border-radius:999px;padding:6px 18px;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.k{position:relative;margin-top:6px;font-size:22px;font-weight:700;letter-spacing:.14em;text-shadow:0 2px 0 rgba(0,0,0,.15)}
+.t{position:relative;font-size:58px;font-weight:700;line-height:1.05;letter-spacing:.06em;text-shadow:0 3px 0 rgba(0,0,0,.18)}
+.date{position:relative;margin-top:8px;display:inline-flex;align-items:baseline;gap:4px;background:rgba(0,0,0,.14);border-radius:12px;padding:4px 22px 6px}
+.date .d{font-size:38px;font-weight:700;line-height:1}
+.date small{font-size:20px;font-weight:700}
+.date span:not(.d){font-size:18px;font-weight:700;margin-left:10px;background:#fff36b;color:#0f5c31;border-radius:6px;padding:2px 10px;align-self:center}
+.v{position:relative;font-size:19px;font-weight:700;margin-top:6px;letter-spacing:.04em;text-shadow:0 2px 0 rgba(0,0,0,.15)}
+/* 本文 */
+.bd{flex:1;padding:4px 40px 12px;display:flex;flex-direction:column;gap:10px}
+.now{display:flex;align-items:center;justify-content:center;gap:14px}
+.now .stamp{background:#b0471e;color:#fff;font-weight:700;font-size:15px;border-radius:8px;padding:5px 12px;letter-spacing:.06em}
+.now h2{font-size:31px;color:#0f5c31;font-weight:700;letter-spacing:.02em}
+.now h2 b{color:#b0471e;font-size:36px}
+.legend{display:flex;justify-content:center;gap:18px;font-size:13.5px;font-weight:700;color:#28503a}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border-radius:12px;overflow:hidden;border:2px solid #1f8a4c}
+th,td{border-bottom:1px solid #e1efe6;padding:0 10px;height:28px;font-size:15.5px}
+tr:last-child td{border-bottom:0}
+thead th{background:#1f8a4c;color:#fff;font-size:16px;height:30px;text-align:center}
+thead th.f{background:#c2416b}
+thead th.m{background:#1f5fa8}
+td.dist{width:62px;text-align:center;font-weight:700;color:#fff;background:#2e9a5c;font-size:16px;border-bottom:1px solid #1f8a4c}
+td.ev{font-weight:700;width:150px;white-space:nowrap}
+td.s{width:250px}
+tr.g td{border-top:2px solid #cfe5d7}
+.cell{display:flex;align-items:center;gap:8px}
+.dots{display:inline-flex;gap:3px}
+.dots i{width:15px;height:15px;border-radius:50%;border:2px solid #9cc9ad;background:#fff}
+.dots i.on{background:#1f8a4c;border-color:#1f8a4c}
+.dots.m i.on{background:#1f5fa8;border-color:#1f5fa8}
+.dots.f i.on{background:#c2416b;border-color:#c2416b}
+.rest{font-weight:700;color:#0f5c31;white-space:nowrap}
+.rest b{font-size:19px}
+.rest.few{color:#b0471e}
+.tag{font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.tag.w{background:#fff1c2;color:#8a5a00}
+.tag.ng{background:#f6d6d0;color:#a3301b}
+.note{font-size:13px;line-height:1.55;color:#28503a;background:#fff;border:1px solid #c6e0cf;border-radius:10px;padding:8px 14px}
+.note b{color:#b0471e}
+/* フッター */
+.ft{flex:0 0 200px;background:linear-gradient(120deg,#0f5c31,#1f8a4c);color:#fff;padding:0 48px;display:flex;gap:28px;align-items:center}
+.ft .l{flex:1}
+.ft .per{display:inline-block;background:#fff36b;color:#0f5c31;font-weight:700;border-radius:6px;padding:2px 12px;font-size:16px}
+.ft .pd{font-size:31px;font-weight:700;margin-top:6px;line-height:1.1;white-space:nowrap}
+.ft .pd small{font-size:19px}
+.ft .how{font-size:15.5px;margin-top:6px;line-height:1.45}
+.ft .url{display:inline-block;margin-top:6px;font-size:15px;font-weight:700;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.45);border-radius:6px;padding:3px 12px}
+.ft .c{font-size:14px;margin-top:6px}
+.qr{flex:0 0 132px;text-align:center}
+.qr img{display:block;width:132px;height:132px;background:#fff;border-radius:12px;padding:6px;box-shadow:0 6px 0 #0a3f21}
+.qr div{font-size:15px;font-weight:700;margin-top:9px}
+</style></head>
+<body><div class="page">
+<div class="hd" id="hd">
+  <div class="pre">12/27（日）AQUATICS JAPANCUP SWIM MEET in Aichi 2026 の前日開催！</div>
+  <div class="k">マスターズ水泳</div>
+  <div class="t">公認記録会</div>
+  <div class="date"><span class="d">2026.12.26</span><small>（土）</small><span>午後実施</span></div>
+  <div class="v">安城市スポーツセンタープール（25m）</div>
+</div>
+<div class="bd">
+  <div class="now"><span class="stamp">定員状況</span><h2 id="asof"></h2></div>
+  <div class="legend">
+    <span><span class="dots f"><i class="on"></i></span>女子 申込済み</span>
+    <span><span class="dots m"><i class="on"></i></span>男子 申込済み</span>
+    <span><span class="dots"><i></i></span>空き（確定枠）</span>
+  </div>
+  <table id="tbl"></table>
+  <div class="note">各種目 男女各<b>5名まで先着順で確定</b>。確定枠が埋まった後の6〜10人目は保留（キャンセル待ち）、11人目以降は受付できません。<br>人数は上記時点の受付データによるもので、その後の申込により変わります。最新の状況は申込ページでご確認ください。</div>
+</div>
+<div class="ft">
+  <div class="l">
+    <span class="per">申込期間</span>
+    <div class="pd">11/27<small>（金）</small>18:00 〜 12/10<small>（木）</small></div>
+    <div class="how">右のQRコードから、スマホ・パソコンでWEB申込（1人1種目まで）</div>
+    <div class="url">aimaker31-del.github.io/aqjp-1226-entry/</div>
+    <div class="c">お問い合わせ：<b>水泳大会実行委員会</b>　aquatics_japan@yahoo.co.jp</div>
+  </div>
+  <div class="qr"><img src="qr.svg" alt="申込ページのQRコード"><div>申込はこちら ▶</div></div>
+</div>
+</div>
+<script>
+/* ===== ここを更新する（主催者用_集計.html「③ 種目別・定員」の人数） =====
+   ASOF＝集計時点、COUNT＝プログラムNo → 申込人数（取消を除く）。奇数＝女子、偶数＝男子 */
+const ASOF={m:12,d:5,w:'土',h:21};
+const COUNT={4:1,8:2,10:1,12:1,13:1,14:2,16:1,21:1,24:1,25:1,27:1,28:2,30:2};
+const CAPACITY=5, WAITLIST=5;
+/* 種目（集計ツールと同じプログラムNo。女子＝No、男子＝No+1）を距離別に並べて表示 */
+const GROUPS=[
+  ['50m',[['自由形',3],['背泳ぎ',5],['平泳ぎ',7],['バタフライ',9]]],
+  ['100m',[['自由形',25],['背泳ぎ',27],['平泳ぎ',29],['バタフライ',31],['個人メドレー',23]]],
+  ['200m',[['自由形',15],['背泳ぎ',17],['平泳ぎ',19],['バタフライ',21],['個人メドレー',1]]],
+  ['400m',[['自由形',13],['個人メドレー',11]]]
+];
+document.getElementById('asof').innerHTML=`<b>${ASOF.m}</b>月<b>${ASOF.d}</b>日（${ASOF.w}）<b>${ASOF.h}</b>時現在`;
+const cell=(no,g)=>{
+  const n=COUNT[no]||0, c=Math.min(n,CAPACITY), rest=CAPACITY-c, hold=Math.max(0,Math.min(n,CAPACITY+WAITLIST)-CAPACITY);
+  const dots=`<span class="dots ${g}">${Array.from({length:CAPACITY},(_,i)=>`<i class="${i<c?'on':''}"></i>`).join('')}</span>`;
+  let s;
+  if(n>=CAPACITY+WAITLIST) s='<span class="tag ng">受付終了</span>';
+  else if(rest===0) s=`<span class="tag w">キャンセル待ち 残${WAITLIST-hold}</span>`;
+  else s=`<span class="rest${rest<=2?' few':''}">あと<b>${rest}</b>名</span>`;
+  return `<td class="s"><div class="cell">${dots}${s}</div></td>`;
+};
+let h='<thead><tr><th>距離</th><th>種目</th><th class="f">女子</th><th class="m">男子</th></tr></thead><tbody>';
+GROUPS.forEach(([dist,evs])=>evs.forEach(([ev,no],i)=>{
+  h+=`<tr class="${i===0?'g':''}">${i===0?`<td class="dist" rowspan="${evs.length}">${dist}</td>`:''}<td class="ev">${ev}</td>${cell(no,'f')}${cell(no+1,'m')}</tr>`;
+}));
+document.getElementById('tbl').innerHTML=h+'</tbody>';
+const hd=document.getElementById('hd');
+for(let i=1;i<=6;i++){const d=document.createElement('div');d.className='lane';d.style.left=(i*100/7)+'%';hd.prepend(d);}
+hd.insertAdjacentHTML('beforeend','<svg class="wave" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0 60 C150 20 300 100 450 60 S750 20 900 60 S1100 100 1200 60 V120 H0Z" fill="rgba(255,255,255,.14)"/><path d="M0 92 C200 62 350 122 600 92 S1000 62 1200 92 V120 H0Z" fill="#f4faf6"/></svg>');
+</script>
+</body></html>
