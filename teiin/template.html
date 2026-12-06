@@ -64,12 +64,31 @@ tr.g td{border-top:2px solid #cfe5d7}
 .qr img{display:block;width:132px;height:132px;background:#fff;border-radius:12px;padding:6px;box-shadow:0 6px 0 #0a3f21}
 .qr div{font-size:15px;font-weight:700;margin-top:9px}
 th,td{height:24.5px!important}.bd{gap:7px!important;padding-top:2px!important}.note{font-size:12px!important;padding:6px 12px!important}.free{display:flex;align-items:center;gap:12px;background:#c0392b;color:#fff;border-radius:12px;padding:9px 16px;box-shadow:0 4px 0 #8e2a1f}.free i{font-style:normal;flex:0 0 auto;background:#fff36b;color:#8e2a1f;font-weight:700;font-size:17px;border-radius:8px;padding:6px 10px;line-height:1.15;text-align:center}.free span{font-size:21px;font-weight:700;letter-spacing:.01em}.free b{color:#fff36b;font-size:25px}
+thead th{white-space:nowrap}td.no{width:78px;text-align:center;font-weight:700;color:#0f5c31;background:#e6f4ea;font-size:14px;white-space:nowrap}
+td.ev2{font-weight:700;white-space:nowrap;width:190px}
+.ds{display:inline-block;min-width:50px;text-align:center;border-radius:6px;color:#fff;font-size:13.5px;padding:1px 6px;margin-right:8px}
+.d50{background:#2e9a5c}.d100{background:#1f7a8c}.d200{background:#7a5bb5}.d400{background:#c0702b}
+tbody tr:nth-child(even) td.s,tbody tr:nth-child(even) td.ev2{background:#f7fbf8}
+td.tm{width:78px;text-align:center;font-weight:700;color:#fff;background:#2e9a5c;font-size:15px;line-height:1.25;border-bottom:2px solid #1f8a4c}
+td.tm small{display:block;font-size:11px;font-weight:400;opacity:.9}
+tr.g td{border-top:2px solid #cfe5d7}td.ev2{width:230px}.nn{display:inline-block;width:40px;font-size:12px;color:#6b7f72}
+.hd{flex:0 0 auto!important;padding:14px 40px 30px!important}
+.tl1{position:relative;display:flex;align-items:baseline;justify-content:center;gap:14px;margin-top:6px;white-space:nowrap}
+.tl1 .k{margin:0;font-size:28px;letter-spacing:.08em}
+.tl1 .t{font-size:52px;line-height:1.05;letter-spacing:.05em}
+.date{margin-top:4px!important;padding:2px 20px 4px!important}.date .d{font-size:34px!important}
+.v{margin-top:3px!important;font-size:18px!important}
+.wave{height:26px!important}
+.bd{padding-top:6px!important;gap:9px!important}
+th,td{height:29.5px!important}tbody td{font-size:16.5px}
+td.tm span{font-size:22px!important}
+.ds{font-size:14px;min-width:54px}
+.nn{font-size:13px!important;width:50px!important}td.ev2{width:250px!important;padding-left:8px!important}
 </style></head>
 <body><div class="page">
 <div class="hd" id="hd">
   <div class="pre">12/27（日）AQUATICS JAPANCUP SWIM MEET in Aichi 2026 の前日開催！</div>
-  <div class="k">マスターズ水泳</div>
-  <div class="t">公認記録会</div>
+  <div class="tl1"><span class="k">マスターズ水泳</span><span class="t">公認記録会</span></div>
   <div class="date"><span class="d">2026.12.26</span><small>（土）</small><span>午後実施</span></div>
   <div class="v">安城市スポーツセンタープール（25m）</div>
 </div>
@@ -101,12 +120,10 @@ th,td{height:24.5px!important}.bd{gap:7px!important;padding-top:2px!important}.n
 const ASOF={m:12,d:5,w:'土',h:21};
 const COUNT={4:1,8:2,10:1,12:1,13:1,14:2,16:1,21:1,24:1,25:1,27:1,28:2,30:2};
 const CAPACITY=5, WAITLIST=5;
-/* 種目（集計ツールと同じプログラムNo。女子＝No、男子＝No+1）を距離別に並べて表示 */
-const GROUPS=[
-  ['50m',[['自由形',3],['背泳ぎ',5],['平泳ぎ',7],['バタフライ',9]]],
-  ['100m',[['自由形',25],['背泳ぎ',27],['平泳ぎ',29],['バタフライ',31],['個人メドレー',23]]],
-  ['200m',[['自由形',15],['背泳ぎ',17],['平泳ぎ',19],['バタフライ',21],['個人メドレー',1]]],
-  ['400m',[['自由形',13],['個人メドレー',11]]]
+const ORDER=[ /* 競技順（プログラムNo順）。女子＝No、男子＝No+1 */
+  [1,'200m','個人メドレー'],[3,'50m','自由形'],[5,'50m','背泳ぎ'],[7,'50m','平泳ぎ'],[9,'50m','バタフライ'],
+  [11,'400m','個人メドレー'],[13,'400m','自由形'],[15,'200m','自由形'],[17,'200m','背泳ぎ'],[19,'200m','平泳ぎ'],
+  [21,'200m','バタフライ'],[23,'100m','個人メドレー'],[25,'100m','自由形'],[27,'100m','背泳ぎ'],[29,'100m','平泳ぎ'],[31,'100m','バタフライ']
 ];
 document.getElementById('asof').innerHTML=`<b>${ASOF.m}</b>月<b>${ASOF.d}</b>日（${ASOF.w}）<b>${ASOF.h}</b>時現在`;
 const cell=(no,g)=>{
@@ -118,10 +135,14 @@ const cell=(no,g)=>{
   else s=`<span class="rest${rest<=2?' few':''}">あと<b>${rest}</b>名</span>`;
   return `<td class="s"><div class="cell">${dots}${s}</div></td>`;
 };
-let h='<thead><tr><th>距離</th><th>種目</th><th class="f">女子</th><th class="m">男子</th></tr></thead><tbody>';
-GROUPS.forEach(([dist,evs])=>evs.forEach(([ev,no],i)=>{
-  h+=`<tr class="${i===0?'g':''}">${i===0?`<td class="dist" rowspan="${evs.length}">${dist}</td>`:''}<td class="ev">${ev}</td>${cell(no,'f')}${cell(no+1,'m')}</tr>`;
-}));
+const BLOCKS=[ /* 要項のスケジュール（予定） */
+  {t:'14:15〜',from:1,to:10},{t:'15:10〜',from:11,to:16},{t:'16:05〜',from:17,to:26},{t:'16:45〜',from:27,to:32}];
+const blk=no=>BLOCKS.findIndex(b=>no>=b.from&&no<=b.to);
+let h='<thead><tr><th>予定時刻</th><th>種目（競技No.）</th><th class="f">女子</th><th class="m">男子</th></tr></thead><tbody>';
+ORDER.forEach(([no,dist,ev],i)=>{
+  const b=blk(no), first=i===0||blk(ORDER[i-1][0])!==b, B=BLOCKS[b], span=ORDER.filter(o=>blk(o[0])===b).length;
+  h+=`<tr class="${first?'g':''}">${first?`<td class="tm" rowspan="${span}"><span style="font-size:19px">${B.t.replace('〜','')}</span><br>〜<small>予定</small></td>`:''}<td class="ev2"><span class="nn">${no}・${no+1}</span><span class="ds d${parseInt(dist)}">${dist}</span>${ev}</td>${cell(no,'f')}${cell(no+1,'m')}</tr>`;
+});
 document.getElementById('tbl').innerHTML=h+'</tbody>';
 const hd=document.getElementById('hd');
 for(let i=1;i<=6;i++){const d=document.createElement('div');d.className='lane';d.style.left=(i*100/7)+'%';hd.prepend(d);}
