@@ -1,11 +1,11 @@
 {
- "stamp": "20261207_1929",
- "generated_at": "2026-12-07T19:29:56+09:00",
+ "stamp": "20261208_0703",
+ "generated_at": "2026-12-08T07:03:08+09:00",
  "asof": {
   "m": 12,
-  "d": 7,
-  "w": "月",
-  "h": 19
+  "d": 8,
+  "w": "火",
+  "h": 7
  },
  "counts": {
   "4": 1,
@@ -27,6 +27,6 @@
  "capacity": 5,
  "waitlist": 5,
  "total": 19,
- "jpg": "teiin/out/teiin_20261207_1929.jpg",
- "mp4": "teiin/out/teiin_20261207_1929.mp4"
+ "jpg": "teiin/out/teiin_20261208_0703.jpg",
+ "mp4": "teiin/out/teiin_20261208_0703.mp4"
 }
