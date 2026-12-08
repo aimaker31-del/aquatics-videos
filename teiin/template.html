@@ -84,7 +84,15 @@ th,td{height:29.5px!important}tbody td{font-size:16.5px}
 td.tm span{font-size:22px!important}
 .ds{font-size:14px;min-width:54px}
 .nn{font-size:13px!important;width:50px!important}td.ev2{width:250px!important;padding-left:8px!important}
-</style></head>
+/* 締切カウントダウン・バッジ（目立たせ用・ヘッダー右上に重ねる） */
+.cdbadge{position:absolute;top:12px;right:14px;z-index:6;background:#e4002b;color:#fff;border:3px solid #fff36b;border-radius:16px;padding:7px 15px 8px;text-align:center;line-height:1.02;box-shadow:0 5px 0 rgba(0,0,0,.28);transform:rotate(3.5deg)}
+.cdbadge small{display:block;font-size:13px;font-weight:700;letter-spacing:.03em}
+.cdbadge b{display:block;font-size:30px;font-weight:700;margin-top:1px}
+.cdbadge b i{font-style:normal;font-size:16px;font-weight:700}
+.cdbadge.today b{font-size:27px}
+.rest.few{color:#d81e2c!important;font-weight:700}
+</style>
+<style id="theme"></style></head>
 <body><div class="page">
 <div class="hd" id="hd">
   <div class="pre">12/27（日）AQUATICS JAPANCUP SWIM MEET in Aichi 2026 の前日開催！</div>
@@ -120,6 +128,7 @@ td.tm span{font-size:22px!important}
 const ASOF={m:12,d:5,w:'土',h:21};
 const COUNT={4:1,8:2,10:1,12:1,13:1,14:2,16:1,21:1,24:1,25:1,27:1,28:2,30:2};
 const CAPACITY=5, WAITLIST=5;
+const DLEFT=99; /* 申込締切(12/10)までの残り日数。make_teiin.py が書き換える */
 const ORDER=[ /* 競技順（プログラムNo順）。女子＝No、男子＝No+1 */
   [1,'200m','個人メドレー'],[3,'50m','自由形'],[5,'50m','背泳ぎ'],[7,'50m','平泳ぎ'],[9,'50m','バタフライ'],
   [11,'400m','個人メドレー'],[13,'400m','自由形'],[15,'200m','自由形'],[17,'200m','背泳ぎ'],[19,'200m','平泳ぎ'],
@@ -132,7 +141,7 @@ const cell=(no,g)=>{
   let s;
   if(n>=CAPACITY+WAITLIST) s='<span class="tag ng">受付終了</span>';
   else if(rest===0) s=`<span class="tag w">キャンセル待ち 残${WAITLIST-hold}</span>`;
-  else s=`<span class="rest${rest<=2?' few':''}">あと<b>${rest}</b>名</span>`;
+  else s=`<span class="rest${rest<=2?' few':''}">${rest<=2?'🔥':''}あと<b>${rest}</b>名</span>`;
   return `<td class="s"><div class="cell">${dots}${s}</div></td>`;
 };
 const BLOCKS=[ /* 要項のスケジュール（予定） */
@@ -147,5 +156,14 @@ document.getElementById('tbl').innerHTML=h+'</tbody>';
 const hd=document.getElementById('hd');
 for(let i=1;i<=6;i++){const d=document.createElement('div');d.className='lane';d.style.left=(i*100/7)+'%';hd.prepend(d);}
 hd.insertAdjacentHTML('beforeend','<svg class="wave" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0 60 C150 20 300 100 450 60 S750 20 900 60 S1100 100 1200 60 V120 H0Z" fill="rgba(255,255,255,.14)"/><path d="M0 92 C200 62 350 122 600 92 S1000 62 1200 92 V120 H0Z" fill="#f4faf6"/></svg>');
+/* 締切カウントダウン・バッジ */
+(function(){
+  let inner, cls='cdbadge';
+  if(DLEFT>0) inner=`<small>⏰申込締切まで</small><b>のこり${DLEFT}<i>日</i></b>`;
+  else if(DLEFT===0){ cls+=' today'; inner=`<small>⏰申込締切は</small><b>本日まで！</b>`; }
+  else return;
+  const el=document.createElement('div'); el.className=cls; el.innerHTML=inner;
+  hd.appendChild(el);
+})();
 </script>
 </body></html>
