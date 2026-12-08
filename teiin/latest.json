@@ -1,11 +1,11 @@
 {
- "stamp": "20261208_2221",
- "generated_at": "2026-12-08T22:21:49+09:00",
+ "stamp": "20261209_0544",
+ "generated_at": "2026-12-09T05:44:28+09:00",
  "asof": {
   "m": 12,
-  "d": 8,
-  "w": "火",
-  "h": 22
+  "d": 9,
+  "w": "水",
+  "h": 5
  },
  "counts": {
   "4": 1,
@@ -27,17 +27,17 @@
  "capacity": 5,
  "waitlist": 5,
  "total": 19,
- "dleft": 2,
+ "dleft": 1,
  "jpgs": [
-  "teiin/out/teiin_20261208_2221_green.jpg",
-  "teiin/out/teiin_20261208_2221_navy.jpg",
-  "teiin/out/teiin_20261208_2221_aqua.jpg"
+  "teiin/out/teiin_20261209_0544_green.jpg",
+  "teiin/out/teiin_20261209_0544_navy.jpg",
+  "teiin/out/teiin_20261209_0544_aqua.jpg"
  ],
  "mp4s": [
-  "teiin/out/teiin_20261208_2221_green.mp4",
-  "teiin/out/teiin_20261208_2221_navy.mp4",
-  "teiin/out/teiin_20261208_2221_aqua.mp4"
+  "teiin/out/teiin_20261209_0544_green.mp4",
+  "teiin/out/teiin_20261209_0544_navy.mp4",
+  "teiin/out/teiin_20261209_0544_aqua.mp4"
  ],
- "jpg": "teiin/out/teiin_20261208_2221_green.jpg",
- "mp4": "teiin/out/teiin_20261208_2221_green.mp4"
+ "jpg": "teiin/out/teiin_20261209_0544_green.jpg",
+ "mp4": "teiin/out/teiin_20261209_0544_green.mp4"
 }
