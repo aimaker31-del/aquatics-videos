@@ -1,0 +1,56 @@
+name: 12/26記録会 追加エントリー 空き状況ポスターを最新申込で作成
+
+# 追加エントリー受付の公開エンドポイント ?counts=1（種目ごとの件数のみ・個人情報なし）から作る。
+# threads-auto-post の aki_post（空き状況の投稿）の約20分前に作り、aki/latest.json を更新する。
+on:
+  schedule:
+    - cron: "30 11 * * *"   # 20:30 JST（夜・投稿の前に生成）
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "掲載期間外でも作る（1=作る）"
+        required: false
+        default: "0"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aki
+  cancel-in-progress: false
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            aki
+          sparse-checkout-cone-mode: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 日本語フォント（BIZ UDPGothic）を入れる
+        run: |
+          mkdir -p ~/.local/share/fonts
+          for w in Regular Bold; do
+            curl -fsSL -o ~/.local/share/fonts/BIZUDPGothic-$w.ttf "https://github.com/google/fonts/raw/main/ofl/bizudpgothic/BIZUDPGothic-$w.ttf"
+          done
+          fc-cache -f >/dev/null
+          fc-list | grep -i "BIZ UDPGothic" | head -2
+      - name: 空き状況ポスター・動画を作成
+        env:
+          FORCE: ${{ github.event.inputs.force }}
+        run: |
+          pip install -q pillow imageio-ffmpeg
+          python aki/make_aki.py
+      - name: コミットして公開
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A aki
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git commit -q -m "aki: 追加エントリー空き状況ポスター更新 [skip ci]"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
