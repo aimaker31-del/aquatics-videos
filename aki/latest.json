@@ -1,11 +1,11 @@
 {
- "stamp": "20261220_1909",
- "generated_at": "2026-12-20T19:09:55+09:00",
+ "stamp": "20261220_1924",
+ "generated_at": "2026-12-20T19:24:43+09:00",
  "asof": {
   "m": 12,
   "d": 20,
   "h": 19,
-  "mi": 9
+  "mi": 24
  },
  "counts": {
   "1": 1,
@@ -17,6 +17,8 @@
  "left": 79,
  "taken": 5,
  "slots_total": 84,
- "jpg": "aki/out/aki_20261220_1909.jpg",
- "mp4": "aki/out/aki_20261220_1909.mp4"
+ "new_events": [],
+ "delta": 0,
+ "jpg": "aki/out/aki_20261220_1924.jpg",
+ "mp4": "aki/out/aki_20261220_1924.mp4"
 }
