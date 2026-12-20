@@ -77,31 +77,43 @@ def fill(src, w, h, out, blur, pad):
     bg.save(out, quality=92)
 
 
-def build_html(counts, asof):
-    SLOTS_json = None  # slotsはGASから来るが、表示順はSLOTS固定キー
-    def left(no, slots):
-        return slots[no] - sum(counts.get(k, 0) for k in GROUP.get(no, [no]))
-
+def build_html(counts, asof, prev_counts=None):
+    prev = {int(k): int(v) for k, v in (prev_counts or {}).items()}
     slots = {int(k): int(v) for k, v in counts["_slots"].items()}
     c = counts  # {progNo:件数}
     rows = ""
     total_slots = total_left = 0
+    new_events, delta_total = [], 0
     for no in sorted(slots):
         if no in GROUP and GROUP[no][0] != no:
             continue
         ev = ev_of(no)
-        L = slots[no] - sum(c.get(k, 0) for k in GROUP.get(no, [no]))
+        grp = GROUP.get(no, [no])
+        L = slots[no] - sum(c.get(k, 0) for k in grp)
+        new_n = sum(c.get(k, 0) for k in grp)
+        prev_n = sum(prev.get(k, 0) for k in grp)
+        d = new_n - prev_n
         nm = (f"No.{'・'.join(pad2(x) for x in GROUP[no])} 女子・男子 {ev[0]}（男女同時）" if no in GROUP
               else f"No.{pad2(no)} {'女子' if no % 2 else '男子'} {ev[0]}")
+        short = (f"{ev[0]}（男女同時）" if no in GROUP else f"{'女子' if no % 2 else '男子'} {ev[0]}")
         st = START_T.get(no, '')
-        cls = "off" if L <= 0 else ("few" if L <= 1 else "")
+        base = "off" if L <= 0 else ("few" if L <= 1 else "")
+        upd = " upd" if (prev and d > 0) else ""
+        tag = f'<span class="newtag">🆕+{d}</span>' if (prev and d > 0) else ""
+        if prev and d > 0:
+            new_events.append(short)
+            delta_total += d
         rightcell = "満員" if L <= 0 else f'空き <b>{L}</b>'
         fire = " 🔥" if 0 < L <= 1 else ""
-        rows += f'<tr class="{cls}"><td class="t">{st}</td><td class="nm">{nm}</td><td class="n">{rightcell}{fire}</td></tr>\n'
+        rows += f'<tr class="{base}{upd}"><td class="t">{st}</td><td class="nm">{nm}{tag}</td><td class="n">{rightcell}{fire}</td></tr>\n'
         total_slots += slots[no]
         total_left += max(L, 0)
     taken = total_slots - total_left
     asof_s = f"{asof['m']}/{asof['d']} {asof['h']:02d}:{asof['mi']:02d}現在"
+    if new_events:
+        banner = f'<div class=changed>🆕 前回の更新から <b>{"／".join(new_events)}</b> に申込（+{delta_total}名）</div>'
+    else:
+        banner = ""
     html = f"""<!doctype html><html lang=ja><head><meta charset=utf-8>
 <style>
 *{{margin:0;box-sizing:border-box;font-family:'BIZ UDPGothic','Yu Gothic UI',sans-serif}}
@@ -125,6 +137,10 @@ td.n{{width:120px;text-align:right;white-space:nowrap;color:#0f5c31;font-weight:
 td.n b{{font-size:26px;color:#d81e2c}}
 tr.off{{opacity:.42}} tr.off td.n{{color:#888}} tr.off td.n b{{color:#888}}
 tr.few td.nm::after{{content:' 残りわずか';color:#d81e2c;font-size:14px;font-weight:800}}
+tr.upd td{{background:#fff7d6}} tr.upd td.nm{{color:#0f5c31}}
+.newtag{{display:inline-block;margin-left:8px;background:#d81e2c;color:#fff;font-size:13px;font-weight:900;padding:2px 8px;border-radius:10px;vertical-align:middle}}
+.changed{{margin:12px 34px 0;background:#fff7d6;border:2px solid #f2c200;color:#7a5a00;font-weight:800;font-size:17px;border-radius:10px;padding:10px 14px;line-height:1.5}}
+.changed b{{color:#d81e2c}}
 .ft{{margin:18px 34px 0;background:#0f5c31;color:#fff;border-radius:12px;padding:16px 20px}}
 .ft .r{{font-size:18px;margin:3px 0}} .ft b{{color:#fff36b}}
 .note{{margin:10px 34px 0;font-size:15px;color:#4a7a5e;line-height:1.6}}
@@ -141,6 +157,7 @@ tr.few td.nm::after{{content:' 残りわずか';color:#d81e2c;font-size:14px;fon
    <div class=b><div class=v>{taken}</div><div class=l>申込済</div></div>
    <div class=b><div class=v>{total_slots}</div><div class=l>募集枠</div></div>
  </div>
+ {banner}
  <table><thead><tr><td>開始予定</td><td>種目</td><td>空き</td></tr></thead>
  <tbody>
  {rows}
@@ -151,7 +168,7 @@ tr.few td.nm::after{{content:' 残りわずか';color:#d81e2c;font-size:14px;fon
  </div>
  <div class=note>※ 会場：安城市スポーツセンター（短水路）／ 主催：アクアティクスジャパン。空き枠は申込状況により変動します。満員の種目は当日受付不可の場合があります。</div>
 </div></body></html>"""
-    return html, total_left, taken, total_slots
+    return html, total_left, taken, total_slots, new_events, delta_total
 
 
 def main():
@@ -169,8 +186,17 @@ def main():
     counts_for_html["_slots"] = d["slots"]
     print(f"集計 {now:%Y-%m-%d %H:%M} 合計{sum(counts.values())}件 {counts}")
 
+    # 前回生成時の件数（latest.json）と比べ、どの種目に申込が入ったかを🆕表示する
+    prev_counts = {}
+    try:
+        prev_counts = json.load(open(os.path.join(HERE, "latest.json"), encoding="utf-8")).get("counts", {})
+    except Exception:
+        prev_counts = {}
+
     asof = {"m": now.month, "d": now.day, "h": now.hour, "mi": now.minute}
-    html, left, taken, slots_total = build_html(counts_for_html, asof)
+    html, left, taken, slots_total, new_events, delta_total = build_html(counts_for_html, asof, prev_counts)
+    if new_events:
+        print(f"前回から申込が入った種目: {new_events}（+{delta_total}名）")
 
     os.makedirs(OUT, exist_ok=True)
     chrome = chrome_bin()
@@ -209,6 +235,7 @@ def main():
         "stamp": stamp, "generated_at": now.isoformat(timespec="seconds"),
         "asof": asof, "counts": {str(k): v for k, v in sorted(counts.items())},
         "left": left, "taken": taken, "slots_total": slots_total,
+        "new_events": new_events, "delta": delta_total,
         "jpg": f"aki/out/aki_{stamp}.jpg", "mp4": f"aki/out/aki_{stamp}.mp4",
     }
     json.dump(latest, open(os.path.join(HERE, "latest.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
