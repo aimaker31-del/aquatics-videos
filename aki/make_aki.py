@@ -19,7 +19,8 @@ GAS_COUNTS = ("https://script.google.com/macros/s/"
 
 # 掲載期間（この範囲外は作らない。FORCE=1 で無視）
 START = datetime.date(2026, 12, 16)
-END = datetime.date(2026, 12, 25)
+WEB_END = datetime.date(2026, 12, 23)   # ウェブ受付の最終日。これ以降は「当日受付のみ」モード
+END = datetime.date(2026, 12, 26)       # 大会当日まで生成
 KEEP = 8  # 残す世代数
 
 # プログラムNo → [種目名, 女子progNo基準, 距離]
@@ -77,7 +78,7 @@ def fill(src, w, h, out, blur, pad):
     bg.save(out, quality=92)
 
 
-def build_html(counts, asof, prev_counts=None):
+def build_html(counts, asof, prev_counts=None, day_mode=False):
     prev = {int(k): int(v) for k, v in (prev_counts or {}).items()}
     slots = {int(k): int(v) for k, v in counts["_slots"].items()}
     c = counts  # {progNo:件数}
@@ -114,6 +115,18 @@ def build_html(counts, asof, prev_counts=None):
         banner = f'<div class=changed>🆕 前回の更新から <b>{"／".join(new_events)}</b> に申込（+{delta_total}名）</div>'
     else:
         banner = ""
+    # ウェブ受付終了後は「当日受付のみ」モード
+    if day_mode:
+        sub_txt = "ウェブ受付は終了｜<b>当日受付のみ</b>受付中！"
+        day_banner = ('<div class=dayb>🏊 <b>当日受付のみ</b>になりました！'
+                      '　12/26(金) <b>11:30〜12:30</b>／会場2階 <b>201会議室</b>（現金のみ・1種目＋500円）</div>')
+        ft_html = ('<div class=r>🏊 <b>当日受付のみ</b>：12/26(金) 11:30〜12:30（受付は会場2階 201会議室）</div>'
+                   '<div class=r>💰 現金のみ・追加1種目＝通常料金＋500円／📍 安城市スポーツセンター（短水路）</div>')
+    else:
+        sub_txt = "一部の種目は「当日受付」も可能！"
+        day_banner = ""
+        ft_html = (f'<div class=r>📝 ウェブ申込 ▶ <b>{ADD_URL}</b></div>'
+                   '<div class=r>🗓 ウェブ受付 12/16(水)18:00〜12/23(火) ／ 当日受付 12/26 11:30〜12:30</div>')
     html = f"""<!doctype html><html lang=ja><head><meta charset=utf-8>
 <style>
 *{{margin:0;box-sizing:border-box;font-family:'BIZ UDPGothic','Yu Gothic UI',sans-serif}}
@@ -141,6 +154,8 @@ tr.upd td{{background:#fff7d6}} tr.upd td.nm{{color:#0f5c31}}
 .newtag{{display:inline-block;margin-left:8px;background:#d81e2c;color:#fff;font-size:13px;font-weight:900;padding:2px 8px;border-radius:10px;vertical-align:middle}}
 .changed{{margin:12px 34px 0;background:#fff7d6;border:2px solid #f2c200;color:#7a5a00;font-weight:800;font-size:17px;border-radius:10px;padding:10px 14px;line-height:1.5}}
 .changed b{{color:#d81e2c}}
+.dayb{{margin:12px 34px 0;background:#d81e2c;color:#fff;font-weight:800;font-size:18px;border-radius:10px;padding:12px 16px;line-height:1.55}}
+.dayb b{{color:#fff36b}}
 .ft{{margin:18px 34px 0;background:#0f5c31;color:#fff;border-radius:12px;padding:16px 20px}}
 .ft .r{{font-size:18px;margin:3px 0}} .ft b{{color:#fff36b}}
 .note{{margin:10px 34px 0;font-size:15px;color:#4a7a5e;line-height:1.6}}
@@ -150,21 +165,21 @@ tr.upd td{{background:#fff7d6}} tr.upd td.nm{{color:#0f5c31}}
    <div class=asof>{asof_s}</div>
    <div class=k>2026.12.26（土） マスターズ水泳公認記録会 in Aichi</div>
    <div class=t>追加エントリー 空き状況</div>
-   <div class=s>一部の種目は「当日受付」も可能！</div>
+   <div class=s>{sub_txt}</div>
  </div>
  <div class=sum>
    <div class=b><div class=v>{total_left}</div><div class=l>のこり枠</div></div>
    <div class=b><div class=v>{taken}</div><div class=l>申込済</div></div>
    <div class=b><div class=v>{total_slots}</div><div class=l>募集枠</div></div>
  </div>
+ {day_banner}
  {banner}
  <table><thead><tr><td>開始予定</td><td>種目</td><td>空き</td></tr></thead>
  <tbody>
  {rows}
  </tbody></table>
  <div class=ft>
-   <div class=r>📝 ウェブ申込 ▶ <b>{ADD_URL}</b></div>
-   <div class=r>🗓 ウェブ受付 12/16(水)18:00〜12/23(火) ／ 当日受付 12/26 11:30〜12:30</div>
+   {ft_html}
  </div>
  <div class=note>※ 会場：安城市スポーツセンター（短水路）／ 主催：アクアティクスジャパン。空き枠は申込状況により変動します。満員の種目は当日受付不可の場合があります。</div>
 </div></body></html>"""
@@ -193,8 +208,10 @@ def main():
     except Exception:
         prev_counts = {}
 
+    day_mode = now.date() > WEB_END  # ウェブ受付終了後は「当日受付のみ」モード
     asof = {"m": now.month, "d": now.day, "h": now.hour, "mi": now.minute}
-    html, left, taken, slots_total, new_events, delta_total = build_html(counts_for_html, asof, prev_counts)
+    html, left, taken, slots_total, new_events, delta_total = build_html(counts_for_html, asof, prev_counts, day_mode)
+    print(f"モード: {'当日受付のみ' if day_mode else 'ウェブ受付中'}")
     if new_events:
         print(f"前回から申込が入った種目: {new_events}（+{delta_total}名）")
 
@@ -235,7 +252,7 @@ def main():
         "stamp": stamp, "generated_at": now.isoformat(timespec="seconds"),
         "asof": asof, "counts": {str(k): v for k, v in sorted(counts.items())},
         "left": left, "taken": taken, "slots_total": slots_total,
-        "new_events": new_events, "delta": delta_total,
+        "new_events": new_events, "delta": delta_total, "mode": "day" if day_mode else "web",
         "jpg": f"aki/out/aki_{stamp}.jpg", "mp4": f"aki/out/aki_{stamp}.mp4",
     }
     json.dump(latest, open(os.path.join(HERE, "latest.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
