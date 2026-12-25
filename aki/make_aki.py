@@ -20,6 +20,7 @@ GAS_COUNTS = ("https://script.google.com/macros/s/"
 # 掲載期間（この範囲外は作らない。FORCE=1 で無視）
 START = datetime.date(2026, 12, 16)
 WEB_END = datetime.date(2026, 12, 23)   # ウェブ受付の最終日。これ以降は「当日受付のみ」モード
+EVENT = datetime.date(2026, 12, 26)     # 大会当日
 END = datetime.date(2026, 12, 26)       # 大会当日まで生成
 KEEP = 8  # 残す世代数
 
@@ -117,11 +118,19 @@ def build_html(counts, asof, prev_counts=None, day_mode=False):
         banner = ""
     # ウェブ受付終了後は「当日受付のみ」モード
     if day_mode:
-        sub_txt = "ウェブ受付は終了｜<b>当日受付のみ</b>受付中！"
-        day_banner = ('<div class=dayb>🏊 <b>当日受付のみ</b>になりました！'
-                      '　12/26(金) <b>11:30〜12:30</b>／会場2階 <b>201会議室</b>（現金のみ・1種目＋500円）</div>')
+        import datetime as _dt
+        _today = _dt.datetime.now(JST).date()
+        _days = (EVENT - _today).days
+        ev_phrase = ("🔥 いよいよ明日 12/26 開催！" if _days == 1
+                     else "🔥 本日開催！" if _days == 0
+                     else "🔥 12/26(金) 開催！")
+        sub_txt = f"{ev_phrase}｜<b>当日受付OK・まだ間に合う！</b>"
+        day_banner = (f'<div class=dayb>🏊‍♂️ <b>まだ間に合う！</b> 泳ぎたい種目に<b>当日エントリー</b>できます'
+                      f'<div class=db2>当日受付 12/26(金) <b>11:30〜12:30</b>／会場2階 <b>201会議室</b>'
+                      f'（現金・1種目＋500円）・<b>のこり{total_left}枠</b></div></div>')
         ft_html = ('<div class=r>🏊 <b>当日受付のみ</b>：12/26(金) 11:30〜12:30（受付は会場2階 201会議室）</div>'
-                   '<div class=r>💰 現金のみ・追加1種目＝通常料金＋500円／📍 安城市スポーツセンター（短水路）</div>')
+                   '<div class=r>💰 現金のみ・追加1種目＝通常料金＋500円／📍 安城市スポーツセンター（短水路）</div>'
+                   '<div class=r>🙌 1種目だけでもOK！お気軽にお越しください</div>')
     else:
         sub_txt = "一部の種目は「当日受付」も可能！"
         day_banner = ""
@@ -154,8 +163,10 @@ tr.upd td{{background:#fff7d6}} tr.upd td.nm{{color:#0f5c31}}
 .newtag{{display:inline-block;margin-left:8px;background:#d81e2c;color:#fff;font-size:13px;font-weight:900;padding:2px 8px;border-radius:10px;vertical-align:middle}}
 .changed{{margin:12px 34px 0;background:#fff7d6;border:2px solid #f2c200;color:#7a5a00;font-weight:800;font-size:17px;border-radius:10px;padding:10px 14px;line-height:1.5}}
 .changed b{{color:#d81e2c}}
-.dayb{{margin:12px 34px 0;background:#d81e2c;color:#fff;font-weight:800;font-size:18px;border-radius:10px;padding:12px 16px;line-height:1.55}}
+.dayb{{margin:12px 34px 0;background:linear-gradient(135deg,#e01020,#ff5a2c);color:#fff;font-weight:900;font-size:22px;border-radius:12px;padding:16px 18px;line-height:1.45;box-shadow:0 4px 0 #a10c18}}
 .dayb b{{color:#fff36b}}
+.dayb .db2{{margin-top:7px;font-size:17px;font-weight:800;line-height:1.5}}
+.hd .s{{animation:none}}
 .ft{{margin:18px 34px 0;background:#0f5c31;color:#fff;border-radius:12px;padding:16px 20px}}
 .ft .r{{font-size:18px;margin:3px 0}} .ft b{{color:#fff36b}}
 .note{{margin:10px 34px 0;font-size:15px;color:#4a7a5e;line-height:1.6}}
